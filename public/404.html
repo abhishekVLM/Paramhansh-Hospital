@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Paramhans Institute of Neurology</title>
+    <!--
+      GitHub Pages shows this file for any address it has no file for, such as
+      pinpat.in/careers. This script sends the visitor to the home page with the
+      page name remembered (pinpat.in/?p=careers); the script at the top of
+      index.html then puts /careers back in the address bar and the site opens
+      on the right page. Leave this file as it is.
+    -->
+    <script>
+      (function () {
+        var l = window.location;
+        var page = l.pathname.replace(/^\/+|\/+$/g, "");
+        l.replace("/" + (page ? "?p=" + encodeURIComponent(page) : "") + l.hash);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

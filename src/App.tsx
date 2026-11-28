@@ -2881,6 +2881,11 @@ function CareersPage() {
   const sectionHead: CSSProperties = { fontFamily: FONT, fontSize: "clamp(36px, 5.5vw, 62px)", fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.05, color: COLORS.primary, margin: `${SP[1]}px 0 0` };
   const pill = (bg: string): CSSProperties => ({ background: bg, color: COLORS.white, textDecoration: "none", fontFamily: FONT, fontSize: "16px", fontWeight: 700, padding: "14px 28px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "8px" });
   const grid = (min: number): CSSProperties => ({ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(min(${min}px, 100%), 1fr))`, gap: "20px", marginTop: SP[7] });
+  // Scrolls to a section of this page without changing the web address.
+  const jumpTo = (id: string) => (e: { preventDefault: () => void }) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  };
   const mailFor = (subject: string) => `mailto:${careerInfo.email}?subject=${encodeURIComponent(subject)}`;
   const teamColors = [COLORS.primary, COLORS.danger, COLORS.accent, COLORS.accent, "#7A5E14"];
 
@@ -2921,10 +2926,10 @@ function CareersPage() {
             <div style={hindiLine}>हमारी टीम से जुड़ें</div>
             <p style={heroSub}>{careerInfo.heroLine}</p>
             <div className="careers-hero-actions" style={{ marginTop: SP[4], display: "flex", flexWrap: "wrap", gap: "16px 28px", alignItems: "center" }}>
-              <a href="#careers-roles" className="btn-press" style={pill(BTN)}>
+              <a href="/careers" onClick={jumpTo("careers-roles")} className="btn-press" style={pill(BTN)}>
                 See open roles
               </a>
-              <a href="#careers-walkin" style={{ color: COLORS.gold, textDecoration: "none", fontSize: "16px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <a href="/careers" onClick={jumpTo("careers-walkin")} style={{ color: COLORS.gold, textDecoration: "none", fontSize: "16px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "6px" }}>
                 Interview details <ArrowRight size={17} />
               </a>
             </div>
@@ -3499,7 +3504,43 @@ function ChatBot() {
 // happen here - change content in the sections above instead.
 export default function App() {
   // Which page is currently shown ("home", "doctor", "mission", "team", "tests", "careers").
-  const [page, setPage] = useState("home");
+  // Each page has its own web address, e.g. pinpat.in/careers or pinpat.in/team,
+  // so links can be shared and the browser's Back button works. (This needs the
+  // small public/404.html file and the script at the top of public/index.html.)
+  // Older links like pinpat.in/#team still work and are tidied to pinpat.in/team.
+  const PAGES = ["home", "doctor", "mission", "team", "tests", "careers"];
+  const pageFromAddress = () => {
+    const path = window.location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+    if (PAGES.includes(path)) return path;
+    const hash = window.location.hash.replace(/^#\/?/, "").toLowerCase();
+    if (PAGES.includes(hash)) return hash;
+    return "home";
+  };
+  const [page, setPage] = useState(pageFromAddress);
+  const firstAddressUpdate = useRef(true);
+
+  // Keep the address bar in step with the page. Leave as is.
+  useEffect(() => {
+    const target = page === "home" ? "/" : `/${page}`;
+    const current = window.location.pathname + window.location.hash;
+    if (current !== target) {
+      if (firstAddressUpdate.current) window.history.replaceState(null, "", target);
+      else window.history.pushState(null, "", target);
+    }
+    firstAddressUpdate.current = false;
+  }, [page]);
+
+  // When someone presses Back/Forward or edits the address, show that page.
+  useEffect(() => {
+    const onNav = () => setPage(pageFromAddress());
+    window.addEventListener("popstate", onNav);
+    window.addEventListener("hashchange", onNav);
+    return () => {
+      window.removeEventListener("popstate", onNav);
+      window.removeEventListener("hashchange", onNav);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Loads the website fonts. Leave as is.
   useEffect(() => {

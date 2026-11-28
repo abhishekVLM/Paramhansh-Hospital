@@ -3,6 +3,15 @@
   <head>
     <meta name="google-site-verification" content="9wfUSWrx9_kX5ezENXsQLalggqQ3wGZe7KkTCDxV7K4" />
     <meta charset="utf-8" />
+    <!-- Page addresses like pinpat.in/careers: public/404.html sends the visitor
+         here as pinpat.in/?p=careers, and this puts /careers back in the
+         address bar before the site loads. Leave as is. -->
+    <script>
+      (function () {
+        var m = window.location.search.match(/[?&]p=([^&]*)/);
+        if (m) window.history.replaceState(null, "", "/" + decodeURIComponent(m[1]) + window.location.hash);
+      })();
+    </script>
     <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/logo192.png?v=2" />
     <link rel="shortcut icon" type="image/png" href="%PUBLIC_URL%/logo192.png?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -278,10 +287,11 @@
       "@type": "BreadcrumbList",
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://pinpat.in"},
-        {"@type": "ListItem", "position": 2, "name": "Dr. Sanjay Kumar", "item": "https://pinpat.in/#doctor"},
-        {"@type": "ListItem", "position": 3, "name": "Our Team", "item": "https://pinpat.in/#team"},
-        {"@type": "ListItem", "position": 4, "name": "Diagnostic Tests", "item": "https://pinpat.in/#tests"},
-        {"@type": "ListItem", "position": 5, "name": "Mission & Vision", "item": "https://pinpat.in/#mission"}
+        {"@type": "ListItem", "position": 2, "name": "Dr. Sanjay Kumar", "item": "https://pinpat.in/doctor"},
+        {"@type": "ListItem", "position": 3, "name": "Our Team", "item": "https://pinpat.in/team"},
+        {"@type": "ListItem", "position": 4, "name": "Diagnostic Tests", "item": "https://pinpat.in/tests"},
+        {"@type": "ListItem", "position": 5, "name": "Mission & Vision", "item": "https://pinpat.in/mission"},
+        {"@type": "ListItem", "position": 6, "name": "Careers", "item": "https://pinpat.in/careers"}
       ]
     }
     </script>
