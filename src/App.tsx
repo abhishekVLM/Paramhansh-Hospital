@@ -15,6 +15,7 @@
      - Logo image ................. search:  const LOGO_URL
      - Top scrolling announcement . search:  function AnnouncementBar
      - Red "payments" warning ..... search:  function PaymentNotice
+     - Red "no job fees" warning .. search:  function JobFeeNotice
      - Menu links / hospital name . search:  function NavBar
      - Home page hero video ....... search:  HERO VIDEO
      - "What We Offer" cards ....... search:  function WhatWeOffer
@@ -629,16 +630,21 @@ function AnnouncementBar() {
         overflow: "hidden",
       }}
     >
-      <div style={{ animation: "announceScroll 22s linear infinite", whiteSpace: "nowrap", display: "inline-flex", gap: SP[6] }}>
-        {message}
-        {message}
+      {/* The message is repeated so the bar is never empty, even on wide screens */}
+      <div style={{ animation: "tickerScroll 50s linear infinite", whiteSpace: "nowrap", display: "inline-flex" }}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} aria-hidden={i > 0} style={{ display: "inline-flex", paddingRight: SP[6] }}>
+            {message}
+          </span>
+        ))}
       </div>
     </div>
   );
 }
 
 // ====================== TOP MENU BAR (NAVIGATION) ======================
-// The sticky bar with the logo, hospital name, and menu links.
+// The bar with the logo, hospital name, and menu links. It stays pinned at the
+// top together with the gold announcement bar (see "site-header" in App below).
 function NavBar({ currentPage, setPage }: { currentPage: string; setPage: (page: string) => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -853,6 +859,47 @@ function PaymentNotice() {
             gap - if you change it, change BOTH copies to the same wording. */}
         Please make all payments at the hospital counter with a receipt; No phone or web payments accepted. &nbsp;&nbsp;&nbsp;
         Please make all payments at the hospital counter with a receipt; No phone or web payments accepted.
+      </div>
+    </div>
+  );
+}
+
+// ====================== RED "NO JOB FEES" WARNING BAR ======================
+// The red scrolling warning at the top of the Careers page, so applicants are
+// not fooled by fake recruiters asking for money. It stays pinned under the menu
+// while the visitor scrolls (`top` is how far down the screen it sticks).
+function JobFeeNotice({ top }: { top?: number }) {
+  // EDIT: the warning text, in English and Hindi. Change the words between the
+  // quotes; the bar repeats it automatically so it scrolls without a gap.
+  const message =
+    "Paramhans Institute never charges any fee for jobs or interviews. Beware of fake calls or messages asking for money.";
+  const messageHindi = "नौकरी या इंटरव्यू के लिए कोई शुल्क नहीं लिया जाता। पैसे माँगने वाले फ़र्ज़ी कॉल या मैसेज से सावधान रहें।";
+  const item = (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: SP[2], paddingRight: SP[6] }}>
+      <span>{message}</span>
+      <span style={{ fontFamily: "'Tiro Devanagari Hindi', serif", fontSize: "15.5px", fontWeight: 400 }}>{messageHindi}</span>
+    </span>
+  );
+  return (
+    <div
+      id="job-fee-notice"
+      role="note"
+      aria-label={`${message} ${messageHindi}`}
+      style={{
+        ...(top !== undefined ? { position: "sticky" as const, top, zIndex: 90 } : {}),
+        background: COLORS.danger,
+        color: COLORS.white,
+        padding: "12px 0",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontSize: "14px",
+        fontWeight: 600,
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <div aria-hidden style={{ display: "inline-flex", animation: "tickerScroll 45s linear infinite" }}>
+        {item}
+        {item}
       </div>
     </div>
   );
@@ -2770,7 +2817,8 @@ function CareersPage() {
   const FONT = "'Plus Jakarta Sans', sans-serif";
   const trackRef = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(0);
-  const [navH, setNavH] = useState(100);
+  const [navH, setNavH] = useState(144); // menu + red banner height
+  const [menuH, setMenuH] = useState(100); // menu height only
   const reduced = prefersReducedMotion();
 
   useEffect(() => {
@@ -2779,13 +2827,17 @@ function CareersPage() {
       raf = 0;
       const el = trackRef.current;
       if (!el) return;
-      const nav = document.querySelector("nav");
-      const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
-      if (nav) setNavH(nav.getBoundingClientRect().height);
+      const nav = document.getElementById("site-header") || document.querySelector("nav");
+      const fee = document.getElementById("job-fee-notice");
+      const menuHeight = nav ? nav.getBoundingClientRect().height : 0;
+      const feeHeight = fee ? fee.getBoundingClientRect().height : 0;
+      setMenuH(menuHeight);
+      setNavH(menuHeight + feeHeight);
+      const headerBottom = Math.max(0, (fee || nav)?.getBoundingClientRect().bottom ?? 0);
       const r = el.getBoundingClientRect();
-      const stage = window.innerHeight - (nav ? nav.getBoundingClientRect().height : 0);
+      const stage = window.innerHeight - (menuHeight + feeHeight);
       const total = r.height - stage;
-      setP(total > 0 ? Math.min(1, Math.max(0, (navBottom - r.top) / total)) : 0);
+      setP(total > 0 ? Math.min(1, Math.max(0, (headerBottom - r.top) / total)) : 0);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -2834,14 +2886,13 @@ function CareersPage() {
 
   return (
     <div style={{ fontFamily: FONT }}>
+      <JobFeeNotice top={menuH} />
+
       {/* ===== SCROLL STORY (first screen) ===== */}
       <section ref={trackRef} style={{ position: "relative", height: "320vh", background: DARK }}>
         <div style={{ position: "sticky", top: navH, height: `calc(100vh - ${navH}px)`, minHeight: "480px", overflow: "hidden" }}>
           <div aria-hidden className="careers-hero-tree">
             <MadhubaniBrainTree draw={treeDraw} color={COLORS.gold} />
-          </div>
-          <div style={{ position: "absolute", left: "clamp(16px, 4vw, 40px)", bottom: SP[3], fontFamily: FONT, fontSize: "12px", fontWeight: 500, color: "rgba(255,255,255,0.5)", maxWidth: "60%" }}>
-            Artwork in the style of Madhubani painting, Mithila, Bihar
           </div>
           <div className="careers-hero-layer" style={phrase1}>
             <div style={eyebrow(COLORS.gold)}>Careers at Paramhans Institute of Neurology</div>
@@ -3490,8 +3541,11 @@ export default function App() {
   return (
     <div style={{ minHeight: "100vh", background: COLORS.bg, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <GlobalStyles />
-      <AnnouncementBar />
-      <NavBar currentPage={page} setPage={setPage} />
+      {/* The gold announcement bar and the menu stay pinned at the top of every page */}
+      <div id="site-header" style={{ position: "sticky", top: 0, zIndex: 100 }}>
+        <AnnouncementBar />
+        <NavBar currentPage={page} setPage={setPage} />
+      </div>
       <main>{renderPage()}</main>
       <Footer setPage={setPage} />
       <ChatBot />
