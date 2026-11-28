@@ -1218,10 +1218,8 @@ function MediaCarousel({ setPage }: { setPage?: (page: string) => void }) {
   //   (here: X6-H1NMgC5A). The "title" is the caption shown over the slide.
   // Remove the // in front of the example lines below to turn them on, then edit.
   // - To make a PHOTO open another page when tapped, add  page: "careers"  (or
-  //   "team", "tests" ...) to its line, like the hiring slide below. To take the
-  //   hiring slide down after the interviews, delete its line.
+  //   "team", "tests" ...) to the end of its line, before the closing }.
   const media: Array<{ type: "image" | "video"; src?: string; id?: string; title: string; page?: string }> = [
-    { type: "image", src: "/Image/careers-slide.png", title: "We're hiring: tap to see open roles", page: "careers" },
     { type: "image", src: "/Image/hospital-1.png", title: "Paramhans Institute of Neurology" },
     { type: "video", id: "X6-H1NMgC5A", title: "Dr Sanjay Kumar awarded FRCP (London)" },
     // Add more items here:
