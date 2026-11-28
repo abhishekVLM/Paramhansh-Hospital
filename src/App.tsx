@@ -26,6 +26,8 @@
      - Patient reviews ............ search:  const reviews
      - Footer (address, email) .... search:  function Footer
      - Chatbot questions/answers .. search:  const chatbotFAQ
+     - Careers page jobs .......... search:  const careerRoles
+     - Interview dates / venue .... search:  const careerInfo
 
    IMPORTANT - CHANGING THE PHONE NUMBER:
      The main number (9304508599) and landline (06122666667) appear in several
@@ -275,6 +277,37 @@ function GlobalStyles() {
 
       @media (max-width: 480px) {
         .section-pad { padding-left: 18px !important; padding-right: 18px !important; }
+      }
+
+      /* Home page hero slider: hide the job list and venue on phones */
+      @media (max-width: 860px) {
+        .hero-roles { display: none !important; }
+      }
+      @media (max-width: 600px) {
+        .hero-hide-sm { display: none !important; }
+      }
+      .hero-show-sm { display: none; }
+
+      /* Careers page opening screen: text centred on phones, text left and the
+         Madhubani tree on the right on laptops */
+      .careers-hero-layer { align-items: center; text-align: center; padding: 0 24px; }
+      .careers-hero-actions { justify-content: center; }
+      .careers-hero-tree {
+        position: absolute; left: 50%; top: 50%;
+        width: min(92vw, 88vh, 640px); height: min(92vw, 88vh, 640px);
+        transform: translate(-50%, -50%); opacity: 0.22; pointer-events: none;
+      }
+      @media (min-width: 900px) {
+        .careers-hero-layer { align-items: flex-start; text-align: left; padding: 0 46vw 0 max(5vw, calc((100vw - 1200px) / 2)); }
+        .careers-hero-actions { justify-content: flex-start; }
+        .careers-hero-tree {
+          left: auto; right: max(3vw, calc((100vw - 1260px) / 2));
+          width: min(44vw, 84vh, 620px); height: min(44vw, 84vh, 620px);
+          transform: translateY(-50%); opacity: 0.75;
+        }
+      }
+      @media (max-width: 860px) {
+        .hero-show-sm { display: block; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -749,6 +782,7 @@ function NavBar({ currentPage, setPage }: { currentPage: string; setPage: (page:
             )}
           </div>
           {navLink("All Tests", "tests")}
+          {navLink("Careers", "careers")}
         </div>
 
         <div
@@ -790,6 +824,7 @@ function NavBar({ currentPage, setPage }: { currentPage: string; setPage: (page:
               {navLink("Our Team", "team")}
             </div>
             {navLink("All Tests", "tests")}
+          {navLink("Careers", "careers")}
           </div>
         </div>
       )}
@@ -926,6 +961,7 @@ function Footer({ setPage }: { setPage: (page: string) => void }) {
                 <span className="footer-link" onClick={() => { setPage("home"); window.scrollTo(0, 0); }} style={{ cursor: "pointer", opacity: 0.85 }}>Home</span>
                 <span className="footer-link" onClick={() => { setPage("team"); window.scrollTo(0, 0); }} style={{ cursor: "pointer", opacity: 0.85 }}>Our Team</span>
                 <span className="footer-link" onClick={() => { setPage("tests"); window.scrollTo(0, 0); }} style={{ cursor: "pointer", opacity: 0.85 }}>All Tests</span>
+                <span className="footer-link" onClick={() => { setPage("careers"); window.scrollTo(0, 0); }} style={{ cursor: "pointer", opacity: 0.85 }}>Careers</span>
               </div>
             </div>
           </div>
@@ -1171,7 +1207,7 @@ function ReviewsSection() {
 
 // ====================== MEDIA CAROUSEL ======================
 
-function MediaCarousel() {
+function MediaCarousel({ setPage }: { setPage?: (page: string) => void }) {
   const [current, setCurrent] = useState(0);
   const [isAnimating, setIsAnimating] = useState(true);
 
@@ -1181,7 +1217,11 @@ function MediaCarousel() {
   //   https://www.youtube.com/watch?v=X6-H1NMgC5A  the id is the part after "v="
   //   (here: X6-H1NMgC5A). The "title" is the caption shown over the slide.
   // Remove the // in front of the example lines below to turn them on, then edit.
-  const media: Array<{ type: "image" | "video"; src?: string; id?: string; title: string }> = [
+  // - To make a PHOTO open another page when tapped, add  page: "careers"  (or
+  //   "team", "tests" ...) to its line, like the hiring slide below. To take the
+  //   hiring slide down after the interviews, delete its line.
+  const media: Array<{ type: "image" | "video"; src?: string; id?: string; title: string; page?: string }> = [
+    { type: "image", src: "/Image/careers-slide.png", title: "We're hiring: tap to see open roles", page: "careers" },
     { type: "image", src: "/Image/hospital-1.png", title: "Paramhans Institute of Neurology" },
     { type: "video", id: "X6-H1NMgC5A", title: "Dr Sanjay Kumar awarded FRCP (London)" },
     // Add more items here:
@@ -1232,7 +1272,18 @@ function MediaCarousel() {
           }}
         >
           {item.type === "image" ? (
-            <img src={item.src} alt={item.title} style={{ width: "100%", height: "380px", objectFit: "cover", display: "block" }} />
+            item.page && setPage ? (
+              <button
+                type="button"
+                onClick={() => setPage(item.page as string)}
+                aria-label={item.title}
+                style={{ display: "block", width: "100%", padding: 0, border: "none", background: "none", cursor: "pointer" }}
+              >
+                <img src={item.src} alt={item.title} style={{ width: "100%", height: "380px", objectFit: "cover", display: "block" }} />
+              </button>
+            ) : (
+              <img src={item.src} alt={item.title} style={{ width: "100%", height: "380px", objectFit: "cover", display: "block" }} />
+            )
           ) : (
             <iframe
               src={`https://www.youtube.com/embed/${item.id}?rel=0&modestbranding=1`}
@@ -1253,6 +1304,7 @@ function MediaCarousel() {
             right: 0,
             padding: "40px 16px 12px",
             background: "linear-gradient(transparent, rgba(0,0,0,0.7))",
+            pointerEvents: "none",
             opacity: isAnimating ? 1 : 0,
             transform: isAnimating ? "translateY(0)" : "translateY(10px)",
             transition: "opacity 0.4s ease 0.1s, transform 0.4s ease 0.1s",
@@ -1826,6 +1878,26 @@ function AppointmentCTA({ setPage }: { setPage: (page: string) => void }) {
   );
 }
 
+// Madhubani-style border (Bihar folk art): a line-drawn fish and flower that
+// repeat along the bottom of the home page hiring slide and the top of the
+// walk-in pass. Drawn in code, so there is no image file to add.
+function madhubaniBand(color: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="140" height="56" viewBox="0 0 140 56" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 4H140M0 52H140"/>
+<path d="M4 4l4 5 4-5M20 4l4 5 4-5M36 4l4 5 4-5M52 4l4 5 4-5M68 4l4 5 4-5M84 4l4 5 4-5M100 4l4 5 4-5M116 4l4 5 4-5M132 4l4 5 4-5"/>
+<path d="M18 30C32 15 60 15 76 30C60 45 32 45 18 30Z"/>
+<path d="M76 30L91 19L88 30L91 41Z"/>
+<circle cx="28" cy="28" r="3"/>
+<path d="M40 22Q45 30 40 38M50 20Q55 30 50 40M60 21Q65 30 60 39M70 24Q73 30 70 36"/>
+<path d="M44 17l-3-5M54 16l-1-5M64 17l2-5M46 43l-3 5M58 44l2 5"/>
+<circle cx="115" cy="30" r="4"/>
+<path d="M115 19v5M115 36v5M104 30h5M121 30h5M107 22l4 4M123 22l-4 4M107 38l4-4M123 38l-4-4"/>
+</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+const MADHUBANI_BAND = madhubaniBand("#C9A84C");
+const MADHUBANI_BAND_DARK = madhubaniBand("#9A7420");
+
 // ====================== HOME PAGE ======================
 // This builds the whole home page by stacking the sections in order. The order
 // they appear below is the order they appear on the page. You can move a section
@@ -1842,6 +1914,33 @@ function HomePage({ setPage }: { setPage: (page: string) => void }) {
     { icon: Users, num: "1,00,000+", label: "Patients Worldwide" },
   ];
 
+  // EDIT: the top of the home page is a slider: slide 1 is the hospital video,
+  // slide 2 is the "We're hiring" slide. To take the hiring slide down (for
+  // example after the interviews), change true to false below. The hiring
+  // slide's words come from careerInfo and careerRoles (search for them).
+  // HERO_SECONDS is how long each slide stays before moving on.
+  const SHOW_HIRING_SLIDE = true;
+  const HERO_SECONDS = 7;
+  const heroCount = SHOW_HIRING_SLIDE ? 2 : 1;
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroTouchX = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (heroCount < 2 || heroPaused || prefersReducedMotion()) return;
+    const t = setInterval(() => setHeroIdx((i) => (i + 1) % heroCount), HERO_SECONDS * 1000);
+    return () => clearInterval(t);
+  }, [heroCount, heroPaused, heroIdx]);
+
+  const heroLayer = (i: number): CSSProperties => ({
+    position: "absolute",
+    inset: 0,
+    opacity: heroIdx === i ? 1 : 0,
+    transition: "opacity 0.8s ease",
+    pointerEvents: heroIdx === i ? "auto" : "none",
+  });
+  const hiringDates = careerInfo.dates.map((d) => `${d.day.slice(0, 3)} ${d.date}`).join(" & ");
+
   return (
     <div>
       {/* ===== HERO VIDEO ===== */}
@@ -1849,7 +1948,20 @@ function HomePage({ setPage }: { setPage: (page: string) => void }) {
           different YouTube video, replace BOTH copies of the video id
           YU5nKw_qc8M in the web link below with your video's id (the part after
           "v=" in a YouTube link). Keep everything else in the link the same. */}
-      <div style={{ position: "relative", width: "100%", height: "clamp(360px, 55vw, 600px)", overflow: "hidden", background: "#0B1A2A" }}>
+      <div
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onTouchStart={(e) => {
+          heroTouchX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (heroTouchX.current === null || heroCount < 2) return;
+          const dx = e.changedTouches[0].clientX - heroTouchX.current;
+          if (Math.abs(dx) > 50) setHeroIdx((i) => (i + (dx < 0 ? 1 : heroCount - 1)) % heroCount);
+          heroTouchX.current = null;
+        }}
+        style={{ position: "relative", width: "100%", height: "clamp(380px, 55vw, 600px)", overflow: "hidden", background: "#0B1A2A" }}
+      >
         <iframe
           src="https://www.youtube.com/embed/YU5nKw_qc8M?autoplay=1&mute=1&loop=1&playlist=YU5nKw_qc8M&controls=0&showinfo=0&modestbranding=1&playsinline=1&rel=0"
           allow="autoplay"
@@ -1868,6 +1980,8 @@ function HomePage({ setPage }: { setPage: (page: string) => void }) {
 
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.30) 0%, rgba(11,26,42,0.45) 100%)" }} />
 
+        {/* Slide 1 extras: the round badge and the Call Now button */}
+        <div style={heroLayer(0)}>
         {/* Circle overlay - bottom right */}
         <div
           style={{
@@ -1932,6 +2046,128 @@ function HomePage({ setPage }: { setPage: (page: string) => void }) {
             <Phone size={18} /> Call Now
           </a>
         </div>
+        </div>
+
+        {/* ===== HERO SLIDE 2: WE'RE HIRING (Madhubani walk-in pass) ===== */}
+        {/* EDIT: the Hindi and English words on this slide are written below.
+            Dates, time, venue and phone come from careerInfo; the job names come
+            from careerRoles (search for them). */}
+        {SHOW_HIRING_SLIDE && (
+          <div
+            aria-hidden={heroIdx !== 1}
+            style={{
+              ...heroLayer(1),
+              background: `radial-gradient(700px 420px at 12% 18%, rgba(201,168,76,0.16), transparent 60%), linear-gradient(140deg, #0E3350 0%, #0A2236 55%, #071824 100%)`,
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            {/* Madhubani fish-and-flower border along the bottom */}
+            <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "56px", backgroundImage: MADHUBANI_BAND, backgroundRepeat: "repeat-x", backgroundSize: "140px 56px", opacity: 0.6 }} />
+
+            <div style={{ width: "100%", maxWidth: "1200px", margin: "0 auto", padding: "60px clamp(20px, 5vw, 60px) 64px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: SP[6], boxSizing: "border-box" }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", background: COLORS.danger, color: COLORS.white, fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: "12px", fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", padding: "6px 14px", borderRadius: "8px" }}>
+                  <span style={{ fontFamily: "'Tiro Devanagari Hindi', serif", fontSize: "15px", letterSpacing: 0, textTransform: "none" }}>तत्काल आवश्यकता</span>
+                  <span style={{ opacity: 0.6 }}>|</span> Urgently required
+                </div>
+                <h2 style={{ fontFamily: "'Tiro Devanagari Hindi', serif", fontWeight: 400, fontSize: "clamp(38px, 5.6vw, 72px)", lineHeight: 1.25, color: COLORS.gold, margin: `${SP[2]}px 0 0` }}>
+                  हमारी टीम से जुड़ें
+                </h2>
+                <div style={{ fontFamily: "'DM Serif Display', serif", fontSize: "clamp(26px, 3.4vw, 44px)", lineHeight: 1.1, color: COLORS.white, marginTop: "4px" }}>
+                  We're hiring in Patna.
+                </div>
+                <p className="hero-hide-sm" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: "clamp(14px, 1.4vw, 16px)", fontWeight: 500, lineHeight: 1.55, color: "rgba(255,255,255,0.8)", margin: `${SP[2]}px 0 0`, maxWidth: "520px" }}>
+                  Experienced candidates only. Salary negotiable.
+                </p>
+                <div className="hero-roles" style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: SP[2], maxWidth: "560px" }}>
+                  {careerRoles.map((r) => (
+                    <span key={r.title} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: "13px", fontWeight: 600, color: COLORS.white, border: "1px solid rgba(201,168,76,0.55)", background: "rgba(201,168,76,0.08)", padding: "6px 12px", borderRadius: "999px", whiteSpace: "nowrap" }}>
+                      {r.title}
+                      {r.openings ? <span style={{ color: COLORS.gold }}> · {r.openings}</span> : null}
+                    </span>
+                  ))}
+                </div>
+                {/* On phones the pass is hidden, so the dates show here instead */}
+                <p className="hero-show-sm" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: "15px", fontWeight: 600, lineHeight: 1.5, color: "rgba(255,255,255,0.92)", margin: `${SP[2]}px 0 0` }}>
+                  Walk-in: {hiringDates}, {careerInfo.time}
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: SP[3] }}>
+                  <button
+                    type="button"
+                    onClick={() => setPage("careers")}
+                    className="btn-press"
+                    style={{ background: COLORS.accent, color: COLORS.white, border: "none", padding: "12px 22px", borderRadius: "10px", cursor: "pointer", fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 700, fontSize: "15px", display: "inline-flex", alignItems: "center", gap: "8px", boxShadow: "0 4px 16px rgba(0,0,0,0.3)" }}
+                  >
+                    See open roles <ArrowRight size={17} />
+                  </button>
+                  <a
+                    href={`tel:${careerInfo.phoneDial}`}
+                    className="btn-press hero-hide-sm"
+                    style={{ color: COLORS.white, border: "1px solid rgba(255,255,255,0.4)", padding: "11px 20px", borderRadius: "10px", textDecoration: "none", fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 700, fontSize: "15px", display: "inline-flex", alignItems: "center", gap: "8px" }}
+                  >
+                    <Phone size={17} /> {careerInfo.phoneShown}
+                  </a>
+                </div>
+              </div>
+
+              {/* The walk-in pass (laptops and tablets) */}
+              <div className="hero-roles" style={{ flexShrink: 0, width: "340px", transform: "rotate(-2.5deg)", filter: "drop-shadow(0 18px 30px rgba(0,0,0,0.45))" }}>
+                <div style={{ background: "#FBF4E2", borderRadius: "18px", border: "2px solid #C9A84C", position: "relative", overflow: "hidden", fontFamily: "'Plus Jakarta Sans', sans-serif", color: COLORS.primary }}>
+                  <div aria-hidden style={{ height: "28px", backgroundImage: MADHUBANI_BAND_DARK, backgroundRepeat: "repeat-x", backgroundSize: "70px 28px", borderBottom: "1px solid rgba(122,94,20,0.3)" }} />
+                  <div style={{ padding: "16px 22px 14px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
+                      <span style={{ fontSize: "11.5px", fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "#7A5E14" }}>Walk-in pass</span>
+                      <span style={{ fontFamily: "'Tiro Devanagari Hindi', serif", fontSize: "15px", color: "#7A5E14" }}>वॉक-इन इंटरव्यू</span>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px", marginTop: "12px" }}>
+                      {careerInfo.dates.map((d) => (
+                        <div key={d.date} style={{ background: COLORS.white, border: "1px solid #E5CF8F", borderRadius: "12px", padding: "10px 12px" }}>
+                          <div style={{ fontSize: "12px", fontWeight: 700, color: COLORS.textLight }}>
+                            {d.day} · <span style={{ fontFamily: "'Tiro Devanagari Hindi', serif", fontSize: "13.5px" }}>रविवार</span>
+                          </div>
+                          <div style={{ fontFamily: "'DM Serif Display', serif", fontSize: "34px", lineHeight: 1.05, color: COLORS.primary }}>{d.date}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ marginTop: "12px", display: "flex", alignItems: "center", gap: "8px", fontSize: "15px", fontWeight: 800 }}>
+                      <Clock size={16} color={COLORS.accent} /> {careerInfo.time}
+                      <span style={{ fontFamily: "'Tiro Devanagari Hindi', serif", fontSize: "14px", fontWeight: 400, color: COLORS.textLight }}>दोपहर 12 से शाम 5 बजे</span>
+                    </div>
+                    <div style={{ marginTop: "8px", display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "13px", fontWeight: 600, lineHeight: 1.45, color: COLORS.text }}>
+                      <MapPin size={16} color={COLORS.accent} style={{ flexShrink: 0, marginTop: "1px" }} /> {careerInfo.venue}
+                    </div>
+                  </div>
+                  {/* perforation */}
+                  <div aria-hidden style={{ position: "relative", height: "0", borderTop: "2px dashed rgba(122,94,20,0.45)", margin: "0 18px" }} />
+                  <div aria-hidden style={{ position: "absolute", left: "-12px", bottom: "46px", width: "24px", height: "24px", borderRadius: "50%", background: "#0A2236", border: "2px solid #C9A84C" }} />
+                  <div aria-hidden style={{ position: "absolute", right: "-12px", bottom: "46px", width: "24px", height: "24px", borderRadius: "50%", background: "#0A2236", border: "2px solid #C9A84C" }} />
+                  <div style={{ padding: "12px 22px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                    <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#7A5E14" }}>Bring your resume</span>
+                    <span style={{ fontFamily: "'Tiro Devanagari Hindi', serif", fontSize: "14px", color: "#7A5E14" }}>बायोडाटा साथ लाएँ</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Slide switcher (top centre) */}
+        {heroCount > 1 && (
+          <div style={{ position: "absolute", top: "14px", left: "50%", transform: "translateX(-50%)", display: "flex", gap: "6px", background: "rgba(0,0,0,0.35)", padding: "5px", borderRadius: "999px", backdropFilter: "blur(6px)", zIndex: 2 }}>
+            {["Our hospital", "We're hiring"].map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setHeroIdx(i)}
+                aria-pressed={heroIdx === i}
+                style={{ border: "none", cursor: "pointer", padding: "6px 14px", borderRadius: "999px", fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: "12.5px", fontWeight: 700, whiteSpace: "nowrap", background: heroIdx === i ? COLORS.white : "transparent", color: heroIdx === i ? COLORS.primary : "rgba(255,255,255,0.85)", transition: "background 0.25s ease, color 0.25s ease" }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <PaymentNotice />
@@ -1955,7 +2191,7 @@ function HomePage({ setPage }: { setPage: (page: string) => void }) {
           </Reveal>
           <div style={{ display: "flex", gap: SP[6], alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
             <Reveal y={32} style={{ flex: "1 1 400px", maxWidth: "540px" }}>
-              <MediaCarousel />
+              <MediaCarousel setPage={setPage} />
             </Reveal>
             <Reveal delay={120} style={{ flex: "1 1 400px" }}>
               {/* EDIT: the "About" paragraph shown next to the slideshow. */}
@@ -2426,6 +2662,376 @@ function TestsPage() {
   );
 }
 
+// ====================== "CAREERS" PAGE ======================
+// EDIT: the jobs shown on the Careers page. Each job is one block between { and }.
+//   team     = the small coloured label above the job title
+//   title    = the job title
+//   line     = one short sentence about the job
+//   openings = how many posts, e.g. "6 openings". Leave as "" to hide it.
+// To add a job, copy a whole block (from { to },) and edit it. To remove one,
+// delete its block. The "Apply" link on each card opens an email with the job
+// title already in the subject line.
+const careerRoles = [
+  { team: "Administration", title: "Hospital Manager", line: "Lead the hospital's day-to-day running.", openings: "" },
+  { team: "Operation Theatre", title: "OT Incharge", line: "Run the operation theatre and its team.", openings: "" },
+  { team: "Nursing", title: "Nursing Superintendent", line: "Lead nursing across the wards and ICU.", openings: "" },
+  { team: "Nursing · ICU", title: "ICU Nursing Staff", line: "Brother and Sister. Round-the-clock ICU care.", openings: "6 openings" },
+  { team: "Pharmacy", title: "Pharmacy Billing / Sales", line: "Handle pharmacy billing and sales.", openings: "" },
+];
+
+// EDIT: the walk-in interview details and where to send resumes.
+const careerInfo = {
+  dates: [
+    { day: "Sunday", date: "6 Dec", year: "2026" },
+    { day: "Sunday", date: "13 Dec", year: "2026" },
+  ],
+  time: "12–5 PM",
+  timeNote: "Noon to 5 in the evening",
+  heroLine: "Walk-in interviews: Sunday 6 and Sunday 13 December, 12\u00a0to\u00a05\u00a0PM.",
+  venue: "B-18, Patrakar Nagar, near SBI Personalised Branch, Kankarbagh, Patna",
+  email: "paramhansinstituteofneurology@gmail.com",
+  phoneShown: "96932 12995",
+  phoneDial: "+919693212995",
+  mapsLink: "https://www.google.com/maps/place/?q=place_id:ChIJjTGCTABZ7TkRkKrPlJJXHvQ",
+};
+
+// Madhubani-style "tree of life" whose canopy is a brain, echoing the hospital
+// seal. Used behind the Careers page opening screen, where it draws itself line
+// by line as the visitor scrolls. `draw` goes from 0 (nothing) to 1 (finished).
+function MadhubaniBrainTree({ draw, color }: { draw: number; color: string }) {
+  const circle = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const rays = (cx: number, cy: number, r1: number, r2: number) =>
+    Array.from({ length: 8 }, (_, i) => {
+      const a = (i * Math.PI) / 4;
+      return `M${(cx + r1 * Math.cos(a)).toFixed(1)} ${(cy + r1 * Math.sin(a)).toFixed(1)}L${(cx + r2 * Math.cos(a)).toFixed(1)} ${(cy + r2 * Math.sin(a)).toFixed(1)}`;
+    }).join("");
+  const hatch = Array.from({ length: 8 }, (_, i) => {
+    const y = 385 + i * 14;
+    const w = 9 + i * 2.6;
+    return `M${(300 - w).toFixed(1)} ${y}H${(300 + w).toFixed(1)}`;
+  }).join("");
+  const ground = Array.from({ length: 16 }, (_, i) => `M${150 + i * 20} 545l-7 10`).join("");
+  const paths = [
+    // brain canopy
+    "M300 120C220 100 150 140 140 210C100 230 100 300 150 320C160 360 220 380 260 360C280 380 320 380 340 360C380 380 440 360 450 320C500 300 500 230 460 210C450 140 380 100 300 120Z",
+    "M300 124C290 180 312 240 300 360",
+    "M175 205C195 185 225 190 230 215C235 240 205 250 200 270",
+    "M425 205C405 185 375 190 370 215C365 240 395 250 400 270",
+    "M215 150C240 140 262 158 255 180C248 200 270 215 285 205",
+    "M385 150C360 140 338 158 345 180C352 200 330 215 315 205",
+    "M160 265C180 250 205 262 200 285C195 305 220 318 240 305",
+    "M440 265C420 250 395 262 400 285C405 305 380 318 360 305",
+    "M245 245C265 230 288 245 280 268C272 290 290 305 285 330",
+    "M355 245C335 230 312 245 320 268C328 290 310 305 315 330",
+    "M190 322C210 307 235 322 250 342",
+    "M410 322C390 307 365 322 350 342",
+    // trunk, branches, roots
+    "M300 362C282 340 262 326 240 318",
+    "M300 362C318 340 338 326 360 318",
+    "M288 362C293 420 283 470 262 505",
+    "M312 362C307 420 317 470 338 505",
+    hatch,
+    "M262 505C240 518 215 524 188 528",
+    "M338 505C360 518 385 524 412 528",
+    "M300 470C300 495 298 515 300 535",
+    "M140 545H460",
+    ground,
+    // fish (Madhubani good-luck motif)
+    "M78 510C92 495 120 495 136 510C120 525 92 525 78 510Z",
+    "M136 510L151 499L148 510L151 521Z",
+    circle(89, 508, 3),
+    "M100 502Q105 510 100 518M110 500Q115 510 110 520M120 501Q125 510 120 519",
+    "M522 510C508 495 480 495 464 510C480 525 508 525 522 510Z",
+    "M464 510L449 499L452 510L449 521Z",
+    circle(511, 508, 3),
+    "M500 502Q495 510 500 518M490 500Q485 510 490 520M480 501Q475 510 480 519",
+    // sun and birds
+    circle(478, 96, 20),
+    rays(478, 96, 27, 40),
+    "M96 132q12-12 24 0q12-12 24 0",
+    "M128 98q9-9 18 0q9-9 18 0",
+  ];
+  const n = paths.length;
+  return (
+    <svg viewBox="0 0 600 600" width="100%" height="100%" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {paths.map((d, i) => {
+        const local = Math.min(1, Math.max(0, (draw - (i / n) * 0.55) / 0.45));
+        return <path key={i} d={d} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - local} />;
+      })}
+    </svg>
+  );
+}
+
+// The Careers page itself. The first screen is a "scroll story": it stays in
+// place while you scroll and swaps between three big lines, then the page
+// carries on normally. You don't need to edit anything below this line; change
+// the jobs and interview details in the two lists above.
+function CareersPage() {
+  const DARK = "#071E2E";
+  const BTN = "#157A61"; // a slightly deeper green so white button text stays readable
+  const FONT = "'Plus Jakarta Sans', sans-serif";
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [p, setP] = useState(0);
+  const [navH, setNavH] = useState(100);
+  const reduced = prefersReducedMotion();
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = trackRef.current;
+      if (!el) return;
+      const nav = document.querySelector("nav");
+      const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+      if (nav) setNavH(nav.getBoundingClientRect().height);
+      const r = el.getBoundingClientRect();
+      const stage = window.innerHeight - (nav ? nav.getBoundingClientRect().height : 0);
+      const total = r.height - stage;
+      setP(total > 0 ? Math.min(1, Math.max(0, (navBottom - r.top) / total)) : 0);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Works out how visible each line is for the current scroll position.
+  const c = (x: number) => Math.min(1, Math.max(0, x));
+  const seg = (a: number, b: number, cIn: number, d: number) => {
+    const fadeIn = b <= a ? 1 : c((p - a) / (b - a));
+    const fadeOut = d <= cIn ? 0 : c((p - cIn) / (d - cIn));
+    return Math.min(fadeIn, 1 - fadeOut);
+  };
+  const m = reduced ? 0 : 1;
+  const o3 = seg(0.64, 0.8, 1, 1);
+  const layer: CSSProperties = {
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+  };
+  const phrase1: CSSProperties = { ...layer, opacity: seg(0, 0, 0.2, 0.32), transform: `translateY(${-60 * c((p - 0.2) / 0.12) * m}px) scale(${1 - 0.08 * c(p / 0.32) * m})` };
+  const phrase2: CSSProperties = { ...layer, opacity: seg(0.3, 0.42, 0.58, 0.68), transform: `translateY(${(40 * (1 - c((p - 0.3) / 0.12)) - 40 * c((p - 0.58) / 0.1)) * m}px)` };
+  const phrase3: CSSProperties = { ...layer, opacity: o3, transform: `translateY(${40 * (1 - c((p - 0.64) / 0.16)) * m}px)`, pointerEvents: o3 > 0.5 ? "auto" : "none" };
+
+  const bigHead: CSSProperties = { fontFamily: FONT, fontSize: "clamp(52px, 9vw, 128px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1.02, color: COLORS.white, margin: 0 };
+  const heroSub: CSSProperties = { fontFamily: FONT, fontSize: "clamp(18px, 2vw, 23px)", lineHeight: 1.45, fontWeight: 500, color: "rgba(255,255,255,0.72)", maxWidth: "720px", margin: `${SP[3]}px 0 0` };
+  const hindiLine: CSSProperties = { fontFamily: "'Tiro Devanagari Hindi', serif", fontSize: "clamp(22px, 2.8vw, 36px)", lineHeight: 1.4, color: COLORS.gold, margin: `${SP[2]}px 0 0` };
+  const band = <div aria-hidden style={{ height: "56px", background: DARK, backgroundImage: MADHUBANI_BAND, backgroundRepeat: "repeat-x", backgroundSize: "140px 56px", backgroundPosition: "center" }} />;
+  const treeDraw = reduced ? 1 : c(p / 0.6);
+  const eyebrow = (color: string): CSSProperties => ({ fontFamily: FONT, fontSize: "18px", fontWeight: 700, color });
+  const sectionHead: CSSProperties = { fontFamily: FONT, fontSize: "clamp(36px, 5.5vw, 62px)", fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.05, color: COLORS.primary, margin: `${SP[1]}px 0 0` };
+  const pill = (bg: string): CSSProperties => ({ background: bg, color: COLORS.white, textDecoration: "none", fontFamily: FONT, fontSize: "16px", fontWeight: 700, padding: "14px 28px", borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "8px" });
+  const grid = (min: number): CSSProperties => ({ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(min(${min}px, 100%), 1fr))`, gap: "20px", marginTop: SP[7] });
+  const mailFor = (subject: string) => `mailto:${careerInfo.email}?subject=${encodeURIComponent(subject)}`;
+  const teamColors = [COLORS.primary, COLORS.danger, COLORS.accent, COLORS.accent, "#7A5E14"];
+
+  return (
+    <div style={{ fontFamily: FONT }}>
+      {/* ===== SCROLL STORY (first screen) ===== */}
+      <section ref={trackRef} style={{ position: "relative", height: "320vh", background: DARK }}>
+        <div style={{ position: "sticky", top: navH, height: `calc(100vh - ${navH}px)`, minHeight: "480px", overflow: "hidden" }}>
+          <div aria-hidden className="careers-hero-tree">
+            <MadhubaniBrainTree draw={treeDraw} color={COLORS.gold} />
+          </div>
+          <div style={{ position: "absolute", left: "clamp(16px, 4vw, 40px)", bottom: SP[3], fontFamily: FONT, fontSize: "12px", fontWeight: 500, color: "rgba(255,255,255,0.5)", maxWidth: "60%" }}>
+            Artwork in the style of Madhubani painting, Mithila, Bihar
+          </div>
+          <div className="careers-hero-layer" style={phrase1}>
+            <div style={eyebrow(COLORS.gold)}>Careers at Paramhans Institute of Neurology</div>
+            <h1 style={{ ...bigHead, marginTop: SP[2] }}>
+              Care is
+              <br />a calling.
+            </h1>
+            <div style={hindiLine}>सेवा ही हमारा संकल्प</div>
+          </div>
+
+          <div className="careers-hero-layer" style={phrase2}>
+            <h2 style={bigHead}>
+              Answer it
+              <br />
+              in Patna.
+            </h2>
+            <div style={hindiLine}>पटना में, अपनों के लिए</div>
+            <p style={heroSub}>Join the team behind round-the-clock neurology, trauma and emergency care in Kankarbagh.</p>
+          </div>
+
+          <div className="careers-hero-layer" style={phrase3}>
+            <div style={{ background: COLORS.danger, color: COLORS.white, fontSize: "13px", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", padding: "8px 16px", borderRadius: "999px" }}>
+              Urgently required
+            </div>
+            <h2 style={{ ...bigHead, marginTop: SP[3] }}>We're hiring.</h2>
+            <div style={hindiLine}>हमारी टीम से जुड़ें</div>
+            <p style={heroSub}>{careerInfo.heroLine}</p>
+            <div className="careers-hero-actions" style={{ marginTop: SP[4], display: "flex", flexWrap: "wrap", gap: "16px 28px", alignItems: "center" }}>
+              <a href="#careers-roles" className="btn-press" style={pill(BTN)}>
+                See open roles
+              </a>
+              <a href="#careers-walkin" style={{ color: COLORS.gold, textDecoration: "none", fontSize: "16px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                Interview details <ArrowRight size={17} />
+              </a>
+            </div>
+          </div>
+
+          <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: SP[4], display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", color: "rgba(255,255,255,0.55)", fontSize: "13px", fontWeight: 600, opacity: 1 - c(p / 0.1) }}>
+            Scroll
+            <ChevronDown size={20} />
+          </div>
+        </div>
+      </section>
+
+      {band}
+
+      {/* ===== OPEN ROLES ===== */}
+      <section id="careers-roles" className="section-pad" style={{ background: COLORS.bg, padding: `${SP[12]}px 24px`, scrollMarginTop: navH }}>
+        <div style={{ maxWidth: "1080px", margin: "0 auto" }}>
+          <Reveal>
+            <div style={eyebrow(COLORS.accent)}>Open roles</div>
+            <h2 style={sectionHead}>Five roles. One team.</h2>
+            <p style={{ fontSize: "20px", lineHeight: 1.5, color: COLORS.textLight, margin: `${SP[2]}px 0 0`, maxWidth: "640px" }}>Only experienced candidates. Salary is negotiable.</p>
+          </Reveal>
+          <div style={grid(300)}>
+            {careerRoles.map((role, i) => (
+              <Reveal key={role.title} delay={(i % 3) * 90} style={{ display: "flex", flexDirection: "column" }}>
+                <article className="lift" style={{ flex: 1, background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: "28px", padding: "36px 32px 30px", display: "flex", flexDirection: "column", gap: "12px", minHeight: "280px" }}>
+                  <div style={{ fontSize: "12.5px", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: teamColors[i % teamColors.length] }}>{role.team}</div>
+                  <h3 style={{ margin: 0, fontSize: "27px", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.15, color: COLORS.text }}>{role.title}</h3>
+                  <p style={{ margin: 0, fontSize: "16px", lineHeight: 1.55, color: COLORS.textLight }}>{role.line}</p>
+                  <div style={{ flexGrow: 1 }} />
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <span style={{ fontSize: "12.5px", fontWeight: 700, color: COLORS.text, background: COLORS.bg, padding: "6px 12px", borderRadius: "999px" }}>Experienced</span>
+                      {role.openings && (
+                        <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#7A5E14", background: "#FBF4E2", padding: "6px 12px", borderRadius: "999px" }}>{role.openings}</span>
+                      )}
+                    </div>
+                    <a href={mailFor(`Application: ${role.title}`)} style={{ color: BTN, textDecoration: "none", fontSize: "16px", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                      Apply <ArrowRight size={16} />
+                    </a>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== WHY WORK HERE ===== */}
+      <section className="section-pad" style={{ background: COLORS.white, padding: `${SP[12]}px 24px` }}>
+        <div style={{ maxWidth: "1080px", margin: "0 auto" }}>
+          <Reveal>
+            <div style={eyebrow(COLORS.accent)}>Why Paramhans</div>
+            <h2 style={sectionHead}>Work where it matters most.</h2>
+          </Reveal>
+          {/* EDIT: the four "Why Paramhans" tiles. big = the large number or word,
+              title = the bold line, body = the short description. */}
+          <div style={grid(440)}>
+            {[
+              { big: "6", title: "Specialities under one roof.", body: "Neurology, trauma surgery, joint replacement, emergency care, diagnostics and rehabilitation, side by side in one hospital." },
+              { big: String(diagnosticTests.length), title: "Diagnostic services in-house.", body: "EEG, nerve conduction studies, CT scan, sleep studies, echo and a fully automated lab, so patients get answers fast." },
+              { big: "24/7", title: "A hospital that never closes.", body: "Emergency and ICU care round the clock, every day of the year." },
+              { big: "62", title: "Beds, and room to grow.", body: "Centrally air-conditioned beds across ICU, emergency, OPD, general wards and deluxe rooms." },
+            ].map((t, i) => (
+              <Reveal key={t.title} delay={(i % 2) * 100}>
+                <div style={{ background: COLORS.bg, borderRadius: "28px", padding: "40px 36px", height: "100%", boxSizing: "border-box" }}>
+                  <div style={{ fontSize: "62px", fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1, color: COLORS.primary }}>{t.big}</div>
+                  <h3 style={{ margin: `${SP[3]}px 0 ${SP[1]}px`, fontSize: "23px", fontWeight: 700, letterSpacing: "-0.015em", color: COLORS.text }}>{t.title}</h3>
+                  <p style={{ margin: 0, fontSize: "16px", lineHeight: 1.6, color: COLORS.textLight }}>{t.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {band}
+
+      {/* ===== WALK-IN INTERVIEW ===== */}
+      <section id="careers-walkin" className="section-pad" style={{ background: DARK, color: COLORS.white, padding: `${SP[12] + SP[3]}px 24px`, scrollMarginTop: navH }}>
+        <div style={{ maxWidth: "1080px", margin: "0 auto" }}>
+          <Reveal>
+            <div style={eyebrow(COLORS.gold)}>Walk-in interview</div>
+            <h2 style={{ ...sectionHead, color: COLORS.white, fontSize: "clamp(44px, 7vw, 92px)", letterSpacing: "-0.04em" }}>
+              Walk in.
+              <br />
+              We'll be ready.
+            </h2>
+          </Reveal>
+          <div style={grid(240)}>
+            {[
+              ...careerInfo.dates.map((d) => ({ top: d.day, big: d.date, bottom: d.year })),
+              { top: "Both days", big: careerInfo.time, bottom: careerInfo.timeNote },
+            ].map((t, i) => (
+              <Reveal key={t.big} delay={i * 100}>
+                <div style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "28px", padding: "34px 30px" }}>
+                  <div style={{ fontSize: "16px", fontWeight: 600, color: "rgba(255,255,255,0.62)" }}>{t.top}</div>
+                  <div style={{ marginTop: SP[1], fontSize: "clamp(48px, 6vw, 62px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1, color: COLORS.white }}>{t.big}</div>
+                  <div style={{ marginTop: "10px", fontSize: "16px", color: "rgba(255,255,255,0.62)" }}>{t.bottom}</div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <div style={{ marginTop: SP[5], paddingTop: SP[4], borderTop: "1px solid rgba(255,255,255,0.14)", display: "flex", flexWrap: "wrap", gap: SP[3], alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", gap: "14px", alignItems: "flex-start", maxWidth: "680px" }}>
+                <MapPin size={26} color={COLORS.gold} style={{ flexShrink: 0, marginTop: "2px" }} />
+                <div style={{ fontSize: "20px", fontWeight: 500, lineHeight: 1.45 }}>{careerInfo.venue}</div>
+              </div>
+              <a href={careerInfo.mapsLink} target="_blank" rel="noreferrer" className="btn-press" style={{ color: COLORS.white, textDecoration: "none", fontSize: "16px", fontWeight: 700, padding: "13px 26px", borderRadius: "999px", border: "1px solid rgba(255,255,255,0.4)", display: "inline-flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap" }}>
+                Get directions <ArrowRight size={17} />
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {band}
+
+      {/* ===== HOW TO APPLY ===== */}
+      <section className="section-pad" style={{ background: COLORS.bg, padding: `${SP[12]}px 24px` }}>
+        <div style={{ maxWidth: "1080px", margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center" }}>
+              <h2 style={sectionHead}>Two ways to apply.</h2>
+              <p style={{ fontSize: "20px", lineHeight: 1.5, color: COLORS.textLight, margin: `${SP[2]}px auto 0`, maxWidth: "600px" }}>Send your resume today, or come straight to the walk-in interview.</p>
+            </div>
+          </Reveal>
+          <div style={grid(320)}>
+            {[
+              { Icon: Mail, title: "Email your resume", detail: careerInfo.email, href: mailFor("Job application"), cta: "Send resume" },
+              { Icon: Phone, title: "Call us", detail: careerInfo.phoneShown, href: `tel:${careerInfo.phoneDial}`, cta: "Call now" },
+            ].map((w, i) => {
+              const { Icon } = w;
+              return (
+                <Reveal key={w.title} delay={i * 100}>
+                  <div style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: "28px", padding: "44px 40px", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "14px", height: "100%", boxSizing: "border-box" }}>
+                    <div style={{ width: "56px", height: "56px", borderRadius: "16px", background: "rgba(26,138,110,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <Icon size={27} color={COLORS.accent} />
+                    </div>
+                    <h3 style={{ margin: `${SP[1]}px 0 0`, fontSize: "27px", fontWeight: 700, letterSpacing: "-0.02em", color: COLORS.text }}>{w.title}</h3>
+                    <p style={{ margin: 0, fontSize: "17px", lineHeight: 1.5, color: COLORS.textLight, wordBreak: "break-all" }}>{w.detail}</p>
+                    <a href={w.href} className="btn-press" style={{ ...pill(BTN), marginTop: SP[1] }}>
+                      {w.cta}
+                    </a>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 // ====================== CHATBOT QUESTIONS & ANSWERS ======================
 // EDIT: This is everything the pop-up chat assistant says. It comes in two
 // languages: English ("en") and Hindi ("hi"). Each question the visitor can tap
@@ -2843,14 +3449,14 @@ function ChatBot() {
 // the bars, the current page, the footer and the chatbot. Most edits do NOT
 // happen here - change content in the sections above instead.
 export default function App() {
-  // Which page is currently shown ("home", "doctor", "mission", "team", "tests").
+  // Which page is currently shown ("home", "doctor", "mission", "team", "tests", "careers").
   const [page, setPage] = useState("home");
 
   // Loads the website fonts. Leave as is.
   useEffect(() => {
     const fontLink = document.createElement("link");
     fontLink.href =
-      "https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
+      "https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap";
     fontLink.rel = "stylesheet";
     document.head.appendChild(fontLink);
   }, []);
@@ -2874,6 +3480,8 @@ export default function App() {
         return <TeamPage />;
       case "tests":
         return <TestsPage />;
+      case "careers":
+        return <CareersPage />;
       default:
         return <HomePage setPage={setPage} />;
     }
