@@ -2720,7 +2720,7 @@ const careerRoles = [
   { team: "Administration", title: "Hospital Manager", line: "Lead the hospital's day-to-day running.", openings: "" },
   { team: "Operation Theatre", title: "OT Incharge", line: "Run the operation theatre and its team.", openings: "" },
   { team: "Nursing", title: "Nursing Superintendent", line: "Lead nursing across the wards and ICU.", openings: "" },
-  { team: "Nursing · ICU", title: "ICU Nursing Staff", line: "Brother and Sister. Round-the-clock ICU care.", openings: "6 openings" },
+  { team: "Nursing · ICU", title: "ICU Nursing Staff", line: "Brother and Sister. Round-the-clock ICU care.", openings: "" },
   { team: "Pharmacy", title: "Pharmacy Billing / Sales", line: "Handle pharmacy billing and sales.", openings: "" },
 ];
 
